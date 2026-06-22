@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dynamo-irsa-test
+  namespace: default
+spec:
+  template:
+    spec:
+      serviceAccountName: dynamo-sa
+      containers:
+      - name: app
+        image: python:3.9-slim
+        command: ["/bin/sh", "-c"]
+        args:
+          - pip install boto3 && python /script/main.py
+        env:
+        - name: AWS_REGION
+          value: "us-east-1"
+        - name: DYNAMODB_TABLE
+          value: "Exercise17Table"
+        volumeMounts:
+        - name: script-volume
+          mountPath: /script
+      volumes:
+      - name: script-volume
+        configMap:
+          name: dynamo-app-script
+      restartPolicy: Never
+  backoffLimit: 1
